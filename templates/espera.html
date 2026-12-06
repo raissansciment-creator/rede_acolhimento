@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f0e8">
+
+    <title>Fala, eu te escuto | Aguardando conexão</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .pagina-espera {
+            min-height: 100vh;
+            background: #f5f0e8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .espera-principal {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 18px;
+        }
+
+        .espera-card {
+            width: 100%;
+            max-width: 570px;
+            padding: 45px 35px;
+            background: #fffefa;
+            border: 1px solid #e9e2d8;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(91, 77, 58, .07);
+        }
+
+        .espera-etiqueta {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 30px;
+            background: #edf2e9;
+            color: #71836c;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .espera-titulo {
+            margin: 22px 0 12px;
+            color: #4e6051;
+            font-size: clamp(25px, 5vw, 34px);
+            line-height: 1.25;
+        }
+
+        .espera-descricao {
+            max-width: 410px;
+            margin: 0 auto;
+            color: #85877d;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .espera-gato {
+            width: 175px;
+            height: 175px;
+            object-fit: contain;
+            margin: 22px auto;
+            animation: gato-espera 3s ease-in-out infinite;
+        }
+
+        @keyframes gato-espera {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .espera-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px auto 0;
+            padding: 14px;
+            background: #f5f3ec;
+            border-radius: 14px;
+            color: #788471;
+            font-size: 13px;
+        }
+
+        .espera-ponto {
+            width: 9px;
+            height: 9px;
+            background: #91a887;
+            border-radius: 50%;
+            animation: pulsar 1.5s infinite;
+        }
+
+        @keyframes pulsar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .3; }
+        }
+
+        .espera-rodape {
+            margin-top: 25px;
+            color: #aaa99e;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .espera-rodape span {
+            display: block;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .espera-card {
+                padding: 35px 22px;
+            }
+
+            .espera-gato {
+                width: 145px;
+                height: 145px;
+            }
+        }
+    </style>
+</head>
+
+<body class="pagina-espera">
+
+    <header class="topo">
+        <a class="marca" href="/" aria-label=" Fala, eu te escuto - página inicial">
+            fala,<span> eu te escuto</span><i>♡</i>
+        </a>
+
+        <span class="selo">
+            <span class="selo-ponto"></span>
+            Um espaço de escuta e acolhimento
+        </span>
+    </header>
+
+    <main class="espera-principal">
+
+        <section class="espera-card">
+
+            <span class="espera-etiqueta">
+                UM MOMENTO PARA CONECTAR
+            </span>
+
+            <h1 class="espera-titulo" id="titulo">
+                Estamos preparando sua conexão ♡
+            </h1>
+
+            <p class="espera-descricao" id="descricao">
+                Estamos procurando alguém para compartilhar
+                uma conversa com você.
+            </p>
+
+            <img
+                class="espera-gato"
+                src="{{ url_for('static', filename='gatinho.png') }}"
+                alt="Gatinho tricolor do  Fala, eu te escuto"
+            >
+
+            <div class="espera-status">
+                <span class="espera-ponto"></span>
+                <span id="status-espera">Procurando uma conexão...</span>
+            </div>
+
+            <div class="espera-rodape">
+                Você está em um espaço de acolhimento.
+                <span>♡ Obrigado por estar aqui.</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <audio id="som-gatinho" preload="auto">
+        <source
+            src="{{ url_for('static', filename='miau.mp3') }}"
+            type="audio/mpeg"
+        >
+    </audio>
+
+    <script>
+        const salaId = "{{ sala_id }}";
+        const papel = "{{ papel }}";
+
+        const statusEspera = document.getElementById("status-espera");
+        const titulo = document.getElementById("titulo");
+        const descricao = document.getElementById("descricao");
+
+        let verificando = false;
+
+        if (papel === "ouvinte") {
+            titulo.textContent = "Sua escuta faz a diferença ♡";
+            descricao.textContent =
+                "Estamos aguardando alguém que queira compartilhar um pouco do que está sentindo.";
+            statusEspera.textContent =
+                "Aguardando alguém que queira desabafar...";
+        } else {
+            titulo.textContent = "Você não precisa guardar tudo sozinho ♡";
+            descricao.textContent =
+                "Estamos procurando alguém disponível para ouvir você com atenção e respeito.";
+            statusEspera.textContent =
+                "Aguardando alguém para ouvir você...";
+        }
+
+        async function verificarConexao() {
+            if (verificando) return;
+
+            verificando = true;
+
+            try {
+                const resposta = await fetch(`/api/status/${salaId}`);
+
+                if (!resposta.ok) {
+                    statusEspera.textContent =
+                        "Esta sessão não está mais disponível.";
+                    return;
+                }
+
+                const dados = await resposta.json();
+
+                if (dados.status === "ativa") {
+                    statusEspera.textContent =
+                        "Conexão realizada! Entrando na conversa...";
+
+                    titulo.textContent = "Encontramos sua conexão! ♡";
+
+                    descricao.textContent =
+                        "Agora vocês já podem conversar com tranquilidade.";
+
+                    setTimeout(() => {
+                        window.location.href =
+                            "{{ url_for('chat', sala_id=sala_id) }}";
+                    }, 1200);
+                }
+
+            } catch (erro) {
+                statusEspera.textContent =
+                    "Verificando conexão. Aguarde um instante...";
+            } finally {
+                verificando = false;
+            }
+        }
+
+        verificarConexao();
+        setInterval(verificarConexao, 2000);
+    </script>
+
+</body>
+</html>

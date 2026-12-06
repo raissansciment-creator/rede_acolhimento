@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversa | Fala, eu te escuto</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- GATINHO -->
+<div class="gatinho-container" id="gatinho">
+
+    <div class="gatinho-fala" id="gatinho-fala">
+        Oi! Vim fazer companhia! 💗
+    </div>
+
+    <button
+        class="gatinho"
+        id="gatinho-botao"
+        type="button"
+        aria-label="Interagir com o gatinho"
+    >
+        <img
+            src="{{ url_for('static', filename='gatinho.png') }}"
+            alt="Gatinho tricolor"
+        >
+    </button>
+
+</div>
+
+<!-- ÁUDIO DO GATINHO -->
+<audio id="som-gatinho" preload="auto">
+    <source
+        src="{{ url_for('static', filename='miau.mp3') }}"
+        type="audio/mpeg"
+    >
+</audio>
+
+    <header class="topo">
+        <a class="marca" href="/">fala,<s,pan> eu te escuto</span></a>
+        <span class="selo">Conversa anônima</span>
+    </header>
+
+   <main class="chat-container"
+      data-sala-id="{{ sala_id }}"
+      data-papel="{{ papel }}">
+
+
+<div id="aviso-encerramento" class="aviso-encerramento" hidden>
+    <div class="aviso-icone">💬</div>
+
+    <h2>Conversa encerrada</h2>
+
+    <p>
+        O outro participante encerrou esta conversa.
+        Esperamos que você tenha se sentido acolhido por aqui.
+    </p>
+
+    <span>Você será redirecionado para a página inicial...</span>
+</div>
+
+
+        <div class="chat-cabecalho">
+            <div>
+                <span class="etiqueta">ESPAÇO SEGURO</span>
+
+                <h1>
+                    {% if papel == 'estudante' %}
+                        Seu espaço de desabafo
+                    {% else %}
+                        Espaço de acolhimento
+                    {% endif %}
+                </h1>
+
+                <p class="apelido-usuario">
+                    Você está participando como:
+                    <strong>{{ apelido }}</strong>
+                </p>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('encerrar', sala_id=sala_id) }}"
+                  onsubmit="return confirm('Deseja encerrar e apagar esta conversa?');">
+
+                <button class="botao-encerrar" type="submit">
+                    Encerrar conversa
+                </button>
+            </form>
+        </div>
+
+        <div id="status" class="status">
+            Conectando à conversa...
+        </div>
+
+        <div id="alerta" class="alerta" hidden></div>
+
+        <div id="mensagens" class="mensagens" aria-live="polite">
+            <div class="mensagem sistema">
+                Olá! Este é um espaço de escuta respeitosa.
+                Você pode escrever no seu tempo.
+            </div>
+        </div>
+
+        <form id="form-mensagem" class="form-mensagem">
+
+            <label class="sr-only" for="texto">
+                Escreva sua mensagem
+            </label>
+
+            <textarea
+                id="texto"
+                maxlength="1500"
+                placeholder="Escreva o que você gostaria de compartilhar..."
+                required
+            ></textarea>
+
+            <button class="botao botao-principal" type="submit">
+                Enviar
+            </button>
+
+        </form>
+
+        <p class="aviso-chat">
+            Evite compartilhar dados pessoais. Se estiver em perigo imediato,
+            procure ajuda de um adulto de confiança ou serviço de emergência.
+        </p>
+
+    </main>
+
+<script>
+const salaId = document.querySelector(".chat-container").dataset.salaId;
+const papelAtual = document.querySelector(".chat-container").dataset.papel;
+const avisoEncerramento = document.getElementById("aviso-encerramento");
+
+let totalMensagens = 0;
+let conversaAtiva = false;
+
+const caixa = document.getElementById("mensagens");
+const statusEl = document.getElementById("status");
+const alertaEl = document.getElementById("alerta");
+const campo = document.getElementById("texto");
+const formulario = document.getElementById("form-mensagem");
+
+function adicionarMensagem(m) {
+    const div = document.createElement("div");
+
+    if (m.autor === "sistema") {
+        div.className = "mensagem sistema";
+    } else if (m.autor === papelAtual) {
+        div.className = "mensagem minha";
+    } else {
+        div.className = "mensagem outra";
+    }
+
+    const autor = document.createElement("strong");
+    autor.textContent = m.apelido || "Participante";
+
+    const texto = document.createElement("p");
+    texto.textContent = m.texto;
+
+    const hora = document.createElement("small");
+    hora.textContent = m.hora || "";
+
+    div.append(autor, texto, hora);
+    caixa.appendChild(div);
+
+    caixa.scrollTop = caixa.scrollHeight;
+
+    // Alertas de segurança
+    if (m.risco) {
+        alertaEl.hidden = false;
+        alertaEl.textContent =
+            "Este relato pode indicar sofrimento intenso. O CVV oferece apoio gratuito pelo telefone 188, 24 horas, e pelo chat em cvv.org.br. Se houver perigo imediato, procure um serviço de emergência ou um adulto de confiança.";
+    } else if (m.sensivel) {
+        alertaEl.hidden = false;
+        alertaEl.textContent =
+            "Este relato aborda um tema sensível. Leia no seu próprio ritmo e respeite seus limites.";
+    }
+}
+
+
+async function atualizar() {
+    try {
+        const r = await fetch(`/api/status/${salaId}`);
+
+        if (!r.ok) {
+            statusEl.textContent = "Esta conversa foi encerrada.";
+
+            conversaAtiva = false;
+            campo.disabled = true;
+            formulario.querySelector("button[type='submit']").disabled = true;
+
+            setTimeout(() => {
+                window.location.href = "/";
+            }, 1500);
+
+            return;
+        }
+
+        const estado = await r.json();
+
+        // Verifica se o outro participante encerrou a conversa
+   if (estado.encerrada || estado.status === "encerrada") {
+
+    conversaAtiva = false;
+
+    campo.disabled = true;
+
+    formulario.querySelector("button[type='submit']").disabled = true;
+
+    avisoEncerramento.hidden = false;
+
+    document.getElementById("mensagens").hidden = true;
+    formulario.hidden = true;
+
+    document.querySelector(".chat-cabecalho").hidden = true;
+    document.querySelector(".aviso-chat").hidden = true;
+
+    setTimeout(() => {
+        window.location.href = "/";
+    }, 4000);
+
+    return;
+}
+
+        conversaAtiva = estado.conversa_ativa;
+
+        if (estado.status === "aguardando") {
+            if (papelAtual === "ouvinte") {
+                statusEl.textContent =
+                    "Aguardando alguém que queira desabafar...";
+            } else {
+                statusEl.textContent =
+                    "Aguardando alguém para ouvir você...";
+            }
+
+        } else if (estado.status === "ativa") {
+            statusEl.textContent =
+                "Conexão realizada! Vocês já podem conversar.";
+        }
+
+        campo.disabled = !conversaAtiva;
+
+        const botaoEnviar = formulario.querySelector("button[type='submit']");
+        botaoEnviar.disabled = !conversaAtiva;
+
+        if (!conversaAtiva) {
+            campo.placeholder = "Aguarde a conexão com outra pessoa...";
+        } else {
+            campo.placeholder = "Escreva sua mensagem...";
+        }
+
+        const resposta = await fetch(
+            `/api/mensagens/${salaId}?depois=${totalMensagens}`
+        );
+
+        if (!resposta.ok) return;
+
+        const dados = await resposta.json();
+
+        dados.mensagens.forEach(adicionarMensagem);
+
+        totalMensagens = dados.total;
+
+    } catch (e) {
+        statusEl.textContent =
+            "Não foi possível atualizar. Verifique sua conexão.";
+    }
+}
+
+// Envio de mensagens
+formulario.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    if (!conversaAtiva) {
+        alert("Aguarde a conexão com outra pessoa.");
+        return;
+    }
+
+    const texto = campo.value.trim();
+
+    if (!texto) return;
+
+    try {
+        const r = await fetch(`/api/mensagens/${salaId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ texto })
+        });
+
+        const dados = await r.json();
+
+        if (!r.ok) {
+            alert(dados.erro || "Não foi possível enviar a mensagem.");
+            return;
+        }
+
+        campo.value = "";
+
+        await atualizar();
+
+    } catch (e) {
+        alert("Erro ao enviar a mensagem. Verifique sua conexão.");
+    }
+});
+
+
+// Gatinho
+const gatinho = document.getElementById("gatinho");
+const botao = document.getElementById("gatinho-botao");
+const fala = document.getElementById("gatinho-fala");
+const som = document.getElementById("som-gatinho");
+
+let temporizador;
+let ultimoClique = 0;
+
+if (gatinho && botao && fala && som) {
+    function interagir() {
+        const agora = Date.now();
+
+        if (agora - ultimoClique < 800) return;
+
+        ultimoClique = agora;
+
+        fala.textContent = "Miauuu! Você merece carinho! 💗";
+
+        som.currentTime = 0;
+        som.play().catch(() => {});
+
+        gatinho.classList.remove("gatinho-animado");
+        void gatinho.offsetWidth;
+        gatinho.classList.add("gatinho-animado");
+
+        clearTimeout(temporizador);
+
+        temporizador = setTimeout(() => {
+            gatinho.classList.remove("gatinho-animado");
+            fala.textContent = "Oi! Vim fazer companhia! 💗";
+        }, 2000);
+    }
+
+    botao.addEventListener("click", interagir);
+}
+
+
+// Atualização automática
+atualizar();
+setInterval(atualizar, 2000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fala, eu te escuto | Acolhimento estudantil</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topo">
+        <a class="marca" href="/">fala,<span> eu te escuto</span></a>
+        <span class="selo">Um espaço de escuta e acolhimento</span>
+    </header>
+
+    <main class="principal">
+        <section class="boas-vindas">
+            <span class="etiqueta">VOCÊ NÃO ESTÁ SOZINHO</span>
+            <h1>Às vezes, tudo o que precisamos é de alguém que <span>escute.</span></h1>
+            <p>Um espaço anônimo, respeitoso e acolhedor para compartilhar o que você está sentindo e encontrar alguém disposto a ouvir.</p>
+
+            <div class="cartao-acoes">
+                <h2>Como você gostaria de participar?</h2>
+                <a class="botao botao-principal" href="{{ url_for('entrar', papel='estudante') }}">
+                    Quero desabafar
+                </a>
+                <a class="botao botao-secundario" href="{{ url_for('entrar', papel='ouvinte') }}">
+                    Quero oferecer apoio
+                </a>
+                <small>Você não precisa informar seu nome, e-mail ou matrícula.</small>
+            </div>
+        </section>
+
+        <aside class="mensagem-lateral">
+            <div class="simbolo">♡</div>
+            <h2>Um espaço para respirar.</h2>
+            <p>Seus sentimentos merecem ser ouvidos com respeito, sem julgamentos e no seu tempo.</p>
+            <div class="nota-privacidade">
+                <strong>Privacidade em primeiro lugar</strong>
+                <p>As conversas deste protótipo são temporárias e apagadas quando a sessão é encerrada.</p>
+            </div>
+        </aside>
+    </main>
+
+    <section class="rodape-ajuda">
+        <strong>Precisa de ajuda agora?</strong>
+        <span>O CVV oferece apoio emocional gratuito pelo telefone <b>188</b>, 24 horas.</span>
+        <a href="https://www.cvv.org.br/" target="_blank" rel="noopener">Acessar CVV</a>
+    </section>
+
+    {% with mensagens = get_flashed_messages() %}
+      {% if mensagens %}
+        <div class="flash">{{ mensagens[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+
+        <!-- GATINHO -->
+
+    <div class="gatinho-container" id="gatinho">
+
+        <div class="gatinho-fala" id="gatinho-fala">
+            Oi! Vim fazer companhia! 💗
+        </div>
+
+        <button
+            class="gatinho"
+            id="gatinho-botao"
+            type="button"
+            aria-label="Interagir com o gatinho"
+        >
+            <img
+                src="{{ url_for('static', filename='gatinho.png') }}"
+                alt="Gatinho tricolor"
+            >
+        </button>
+
+    </div>
+
+    <!-- ÁUDIO DO GATINHO -->
+
+    <audio id="som-gatinho" preload="auto">
+        <source
+            src="{{ url_for('static', filename='miau.mp3') }}"
+            type="audio/mpeg"
+        >
+    </audio>
+
+    <script>
+        const gatinho = document.getElementById("gatinho");
+        const botao = document.getElementById("gatinho-botao");
+        const fala = document.getElementById("gatinho-fala");
+        const som = document.getElementById("som-gatinho");
+
+        let temporizador;
+        let ultimoClique = 0;
+
+        function interagir() {
+            const agora = Date.now();
+
+            if (agora - ultimoClique < 800) {
+                return;
+            }
+
+            ultimoClique = agora;
+
+            fala.textContent = "Miauuu! Você merece carinho! 💗";
+
+            som.currentTime = 0;
+
+            som.play().catch(() => {
+                console.log("Não foi possível reproduzir o áudio.");
+            });
+
+            gatinho.classList.remove("gatinho-animado");
+
+            void gatinho.offsetWidth;
+
+            gatinho.classList.add("gatinho-animado");
+
+            clearTimeout(temporizador);
+
+            temporizador = setTimeout(() => {
+                gatinho.classList.remove("gatinho-animado");
+                fala.textContent = "Oi! Vim fazer companhia! 💗";
+            }, 2000);
+        }
+
+        botao.addEventListener("click", interagir);
+    </script>
+</body>
+</html>
