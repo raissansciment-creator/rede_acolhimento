@@ -1,61 +1,457 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Fala, eu te escuto | Acolhimento estudantil</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+
+<body class="pagina-inicial">
+
+    <!-- CABEÇALHO -->
     <header class="topo">
-        <a class="marca" href="/">fala,<span> eu te escuto</span></a>
-        <span class="selo">Um espaço de escuta e acolhimento</span>
+        <a class="marca" href="/">
+            fala,<span> eu te escuto</span>
+        </a>
+
+        <span class="selo">
+            <span class="selo-ponto"></span>
+            Um espaço de escuta e acolhimento
+        </span>
     </header>
 
-    <main class="principal">
-        <section class="boas-vindas">
-            <span class="etiqueta">VOCÊ NÃO ESTÁ SOZINHO</span>
-            <h1>Às vezes, tudo o que precisamos é de alguém que <span>escute.</span></h1>
-            <p>Um espaço anônimo, respeitoso e acolhedor para compartilhar o que você está sentindo e encontrar alguém disposto a ouvir.</p>
+
+    <!-- APRESENTAÇÃO PRINCIPAL -->
+    <main class="hero">
+
+        <section class="hero-conteudo">
+
+            <span class="etiqueta">
+                <span class="etiqueta-linha"></span>
+                VOCÊ NÃO ESTÁ SOZINHO
+            </span>
+
+            <h1>
+                Às vezes, tudo o que precisamos é de alguém que
+                <em>escute.</em>
+            </h1>
+
+            <p class="hero-texto">
+                Um espaço anônimo, respeitoso e acolhedor para
+                compartilhar o que você está sentindo e encontrar
+                alguém disposto a ouvir.
+            </p>
 
             <div class="cartao-acoes">
+
                 <h2>Como você gostaria de participar?</h2>
-                <a class="botao botao-principal" href="{{ url_for('entrar', papel='estudante') }}">
+
+                <a class="botao botao-principal"
+                   href="{{ url_for('entrar', papel='estudante') }}">
                     Quero desabafar
+                    <span>→</span>
                 </a>
-                <a class="botao botao-secundario" href="{{ url_for('entrar', papel='ouvinte') }}">
+
+                <a class="botao botao-secundario"
+                   href="{{ url_for('entrar', papel='ouvinte') }}">
                     Quero oferecer apoio
+                    <span>→</span>
                 </a>
-                <small>Você não precisa informar seu nome, e-mail ou matrícula.</small>
+
+                <small>
+                    Você não precisa informar seu nome, e-mail ou matrícula.
+                </small>
+
             </div>
+
         </section>
 
-        <aside class="mensagem-lateral">
-            <div class="simbolo">♡</div>
-            <h2>Um espaço para respirar.</h2>
-            <p>Seus sentimentos merecem ser ouvidos com respeito, sem julgamentos e no seu tempo.</p>
-            <div class="nota-privacidade">
-                <strong>Privacidade em primeiro lugar</strong>
-                <p>As conversas deste protótipo são temporárias e apagadas quando a sessão é encerrada.</p>
+
+        <!-- ILUSTRAÇÃO DO CARTAZ -->
+        <aside class="hero-arte">
+
+            <div class="arte-circulo circulo-um"></div>
+            <div class="arte-circulo circulo-dois"></div>
+
+            <span class="estrela estrela-a">✳</span>
+            <span class="estrela estrela-b">✳</span>
+
+            <div class="cartaz-principal">
+
+                <span class="cartaz-icone">♡</span>
+
+                <span class="cartaz-sobretitulo">
+                    UM LEMBRETE PARA VOCÊ
+                </span>
+
+                <p>
+                    Seus sentimentos
+                    <em>importam.</em>
+                </p>
+
+                <span class="cartaz-rodape">
+                    FALA, EU TE ESCUTO
+                </span>
+
             </div>
+
+            <div class="mini-nota nota-superior">
+                Você merece ser ouvido ♡
+            </div>
+
+            <div class="mini-nota nota-inferior">
+                Sem julgamentos, no seu tempo.
+            </div>
+
         </aside>
+
     </main>
 
-    <section class="rodape-ajuda">
-        <strong>Precisa de ajuda agora?</strong>
-        <span>O CVV oferece apoio emocional gratuito pelo telefone <b>188</b>, 24 horas.</span>
-        <a href="https://www.cvv.org.br/" target="_blank" rel="noopener">Acessar CVV</a>
+
+    <!-- CARROSSEL DE CARTAZES -->
+    <section class="carrossel-secao">
+
+        <div class="secao-cabecalho">
+
+            <div>
+                <span class="etiqueta">
+                    UM RECADO PARA VOCÊ
+                </span>
+
+                <h2>Palavras que acolhem.</h2>
+            </div>
+
+            <div class="controles-carrossel">
+
+                <button class="seta-carrossel"
+                        type="button"
+                        id="anterior"
+                        aria-label="Cartaz anterior">
+                    ‹
+                </button>
+
+                <button class="seta-carrossel"
+                        type="button"
+                        id="proximo"
+                        aria-label="Próximo cartaz">
+                    ›
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="carrossel" id="carrossel">
+
+            <article class="cartaz cartaz-verde">
+
+                <span class="cartaz-numero">01 — ACOLHIMENTO</span>
+
+                <span class="cartaz-desenho">♡</span>
+
+                <h3>Você não precisa dar conta de tudo sozinho.</h3>
+
+                <p>
+                    Pedir ajuda também é uma forma de cuidar de si.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Você merece apoio
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-rosa">
+
+                <span class="cartaz-numero">02 — RESPEITO</span>
+
+                <span class="cartaz-desenho">✿</span>
+
+                <h3>Seus sentimentos são importantes.</h3>
+
+                <p>
+                    Não diminua aquilo que você sente.
+                    Sua experiência merece respeito.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Sua voz importa
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-amarelo">
+
+                <span class="cartaz-numero">03 — SEU TEMPO</span>
+
+                <span class="cartaz-desenho">☀</span>
+
+                <h3>Respeite o seu próprio tempo.</h3>
+
+                <p>
+                    Cada pessoa tem seu ritmo.
+                    Não existe obrigação de estar bem o tempo todo.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Um passo de cada vez
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-azul">
+
+                <span class="cartaz-numero">04 — ESCUTA</span>
+
+                <span class="cartaz-desenho">☁</span>
+
+                <h3>Às vezes, conversar já faz diferença.</h3>
+
+                <p>
+                    Ter alguém disposto a ouvir pode tornar
+                    um momento difícil menos solitário.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Você pode falar
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-lilas">
+
+                <span class="cartaz-numero">05 — AUTOCUIDADO</span>
+
+                <span class="cartaz-desenho">✧</span>
+
+                <h3>Você também merece cuidado.</h3>
+
+                <p>
+                    Reserve um momento para reconhecer
+                    suas necessidades.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Cuide de você
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-pessego">
+
+                <span class="cartaz-numero">06 — CORAGEM</span>
+
+                <span class="cartaz-desenho">♡</span>
+
+                <h3>Falar sobre o que sente exige coragem.</h3>
+
+                <p>
+                    Você pode compartilhar sua história
+                    sem medo de julgamentos.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Sua história importa
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-menta">
+
+                <span class="cartaz-numero">07 — ESPERANÇA</span>
+
+                <span class="cartaz-desenho">❀</span>
+
+                <h3>Momentos difíceis não definem você.</h3>
+
+                <p>
+                    Você é muito mais do que aquilo
+                    que está enfrentando agora.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Continue no seu ritmo
+                </span>
+
+            </article>
+
+
+            <article class="cartaz cartaz-cinza">
+
+                <span class="cartaz-numero">08 — ACOLHIMENTO</span>
+
+                <span class="cartaz-desenho">☾</span>
+
+                <h3>Aqui, você pode ser ouvido.</h3>
+
+                <p>
+                    Um espaço para conversar,
+                    compartilhar e encontrar acolhimento.
+                </p>
+
+                <span class="cartaz-assinatura">
+                    Fala, eu te escuto
+                </span>
+
+            </article>
+
+        </div>
+
+
+        <div class="indicadores" id="indicadores">
+
+            <button class="indicador ativo" type="button" aria-label="Cartaz 1"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 2"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 3"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 4"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 5"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 6"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 7"></button>
+            <button class="indicador" type="button" aria-label="Cartaz 8"></button>
+
+        </div>
+
     </section>
 
+
+    <!-- COMO FUNCIONA -->
+    <section class="como-funciona">
+
+        <div class="como-texto">
+
+            <span class="etiqueta">
+                COMO FUNCIONA
+            </span>
+
+            <h2>Um espaço simples para conversar.</h2>
+
+            <p>
+                O Fala, eu te escuto foi pensado para oferecer
+                um ambiente de acolhimento, no qual estudantes
+                possam compartilhar suas experiências e encontrar
+                alguém disposto a ouvir.
+            </p>
+
+        </div>
+
+
+        <div class="passos">
+
+            <div class="passo">
+
+                <span>01</span>
+
+                <div>
+                    <strong>Escolha como participar</strong>
+
+                    <p>
+                        Você pode entrar para desabafar ou para
+                        oferecer apoio como ouvinte.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="passo">
+
+                <span>02</span>
+
+                <div>
+                    <strong>Entre na conversa</strong>
+
+                    <p>
+                        Encontre outro participante e comece
+                        uma conversa respeitosa.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="passo">
+
+                <span>03</span>
+
+                <div>
+                    <strong>Compartilhe no seu tempo</strong>
+
+                    <p>
+                        Converse com tranquilidade, respeitando
+                        seus limites e os do outro participante.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRIVACIDADE -->
+    <section class="privacidade">
+
+        <span class="privacidade-icone">♡</span>
+
+        <div>
+
+            <strong>Privacidade em primeiro lugar</strong>
+
+            <p>
+                As conversas deste protótipo são temporárias
+                e apagadas quando a sessão é encerrada.
+                Evite compartilhar dados pessoais.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="rodape-ajuda">
+
+        <div>
+            <strong>Precisa de ajuda agora?</strong>
+
+            <span>
+                O CVV oferece apoio emocional gratuito pelo telefone
+                188, 24 horas.
+            </span>
+        </div>
+
+        <a href="https://www.cvv.org.br/"
+           target="_blank"
+           rel="noopener">
+            Acessar CVV →
+        </a>
+
+    </footer>
+
+
+    <!-- MENSAGENS DO FLASK -->
     {% with mensagens = get_flashed_messages() %}
-      {% if mensagens %}
-        <div class="flash">{{ mensagens[0] }}</div>
-      {% endif %}
+        {% if mensagens %}
+            <div class="flash">
+                {{ mensagens[0] }}
+            </div>
+        {% endif %}
     {% endwith %}
 
 
-        <!-- GATINHO -->
-
+    <!-- GATINHO -->
     <div class="gatinho-container" id="gatinho">
 
         <div class="gatinho-fala" id="gatinho-fala">
@@ -68,24 +464,33 @@
             type="button"
             aria-label="Interagir com o gatinho"
         >
+
             <img
                 src="{{ url_for('static', filename='gatinho.png') }}"
                 alt="Gatinho tricolor"
             >
+
         </button>
 
     </div>
 
-    <!-- ÁUDIO DO GATINHO -->
 
+    <!-- ÁUDIO DO GATINHO -->
     <audio id="som-gatinho" preload="auto">
+
         <source
             src="{{ url_for('static', filename='miau.mp3') }}"
             type="audio/mpeg"
         >
+
     </audio>
 
+
+    <!-- JAVASCRIPT -->
     <script>
+
+        // INTERAÇÃO DO GATINHO
+
         const gatinho = document.getElementById("gatinho");
         const botao = document.getElementById("gatinho-botao");
         const fala = document.getElementById("gatinho-fala");
@@ -95,6 +500,7 @@
         let ultimoClique = 0;
 
         function interagir() {
+
             const agora = Date.now();
 
             if (agora - ultimoClique < 800) {
@@ -120,12 +526,76 @@
             clearTimeout(temporizador);
 
             temporizador = setTimeout(() => {
+
                 gatinho.classList.remove("gatinho-animado");
+
                 fala.textContent = "Oi! Vim fazer companhia! 💗";
+
             }, 2000);
+
         }
 
         botao.addEventListener("click", interagir);
+
+
+        // CARROSSEL DE CARTAZES
+
+        const carrossel = document.getElementById("carrossel");
+        const anterior = document.getElementById("anterior");
+        const proximo = document.getElementById("proximo");
+        const indicadores = document.querySelectorAll(".indicador");
+        const cartazes = carrossel.querySelectorAll(".cartaz");
+
+        function atualizarIndicadores() {
+
+            const largura = cartazes[0].offsetWidth + 18;
+
+            const indice = Math.round(carrossel.scrollLeft / largura);
+
+            const ativo = Math.min(indice, indicadores.length - 1);
+
+            indicadores.forEach((indicador, i) => {
+
+                indicador.classList.toggle("ativo", i === ativo);
+
+            });
+
+        }
+
+        proximo.addEventListener("click", () => {
+
+            carrossel.scrollBy({
+                left: cartazes[0].offsetWidth + 18,
+                behavior: "smooth"
+            });
+
+        });
+
+        anterior.addEventListener("click", () => {
+
+            carrossel.scrollBy({
+                left: -(cartazes[0].offsetWidth + 18),
+                behavior: "smooth"
+            });
+
+        });
+
+        indicadores.forEach((indicador, i) => {
+
+            indicador.addEventListener("click", () => {
+
+                carrossel.scrollTo({
+                    left: i * (cartazes[0].offsetWidth + 18),
+                    behavior: "smooth"
+                });
+
+            });
+
+        });
+
+        carrossel.addEventListener("scroll", atualizarIndicadores);
+
     </script>
+
 </body>
 </html>

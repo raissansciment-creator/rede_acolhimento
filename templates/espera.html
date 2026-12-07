@@ -193,6 +193,9 @@
         const descricao = document.getElementById("descricao");
 
         let verificando = false;
+        let redirecionando = false;
+        let intervalo;
+       
 
         if (papel === "ouvinte") {
             titulo.textContent = "Sua escuta faz a diferença ♡";
@@ -208,8 +211,10 @@
                 "Aguardando alguém para ouvir você...";
         }
 
+
+
         async function verificarConexao() {
-            if (verificando) return;
+            if (verificando || redirecionando) return;
 
             verificando = true;
 
@@ -224,31 +229,61 @@
 
                 const dados = await resposta.json();
 
-                if (dados.status === "ativa") {
-                    statusEspera.textContent =
-                        "Conexão realizada! Entrando na conversa...";
+                if (dados.encerrada || dados.status === "encerrada") {
+                statusEspera.textContent =
+                "Esta sessão foi encerrada.";
 
-                    titulo.textContent = "Encontramos sua conexão! ♡";
+                titulo.textContent = "Conversa encerrada";
 
-                    descricao.textContent =
-                        "Agora vocês já podem conversar com tranquilidade.";
+                descricao.textContent =
+                    "Esta sala não está mais disponível. Você será direcionado para a página inicial.";
+
+                clearInterval(intervalo);
 
                     setTimeout(() => {
-                        window.location.href =
-                            "{{ url_for('chat', sala_id=sala_id) }}";
-                    }, 1200);
-                }
+                    window.location.href = "/";
+            }, 3000);
 
-            } catch (erro) {
-                statusEspera.textContent =
-                    "Verificando conexão. Aguarde um instante...";
-            } finally {
-                verificando = false;
-            }
+            return;
         }
 
-        verificarConexao();
-        setInterval(verificarConexao, 2000);
+            if (
+            dados.status === "ativa" &&
+            dados.estudante_conectado &&
+            dados.ouvinte_conectado
+        ) {
+
+            redirecionando = true;
+
+            clearInterval(intervalo);
+
+            statusEspera.textContent =
+                "Conexão realizada! Entrando na conversa...";
+
+            titulo.textContent = "Encontramos sua conexão! ♡";
+
+            descricao.textContent =
+                "Agora vocês já podem conversar com tranquilidade.";
+
+            setTimeout(() => {
+                window.location.href =
+                    {{ url_for('chat', sala_id=sala_id) | tojson }};
+            }, 1200);
+        }
+
+    } catch (erro) {
+
+        statusEspera.textContent =
+            "Verificando conexão. Aguarde um instante.";
+
+    } finally {
+        verificando = false;
+    }
+}
+
+verificarConexao();
+
+    intervalo = setInterval(verificarConexao, 2000);
     </script>
 
 </body>
