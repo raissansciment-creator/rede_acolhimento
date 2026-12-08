@@ -185,18 +185,26 @@ async function atualizar() {
         const r = await fetch(`/api/status/${salaId}`);
 
         if (!r.ok) {
-            statusEl.textContent = "Esta conversa foi encerrada.";
+    conversaAtiva = false;
 
-            conversaAtiva = false;
-            campo.disabled = true;
-            formulario.querySelector("button[type='submit']").disabled = true;
+    campo.disabled = true;
+    formulario.querySelector("button[type='submit']").disabled = true;
 
-            setTimeout(() => {
-                window.location.href = "/";
-            }, 1500);
+    avisoEncerramento.hidden = false;
 
-            return;
-        }
+    document.getElementById("mensagens").hidden = true;
+    formulario.hidden = true;
+
+    document.querySelector(".chat-cabecalho").hidden = true;
+    document.querySelector(".aviso-chat").hidden = true;
+    statusEl.hidden = true;
+
+    setTimeout(() => {
+        window.location.href = "/";
+    }, 4000);
+
+    return;
+}
 
         const estado = await r.json();
 
@@ -344,6 +352,9 @@ if (gatinho && botao && fala && som) {
 
     botao.addEventListener("click", interagir);
 }
+
+
+
 
 
 // Atualização automática

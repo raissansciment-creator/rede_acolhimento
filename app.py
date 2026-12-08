@@ -14,8 +14,37 @@ salas = {}
 lock = Lock()
 
 PALAVRAS_OFENSIVAS = {
-    "idiota", "imbecil", "retardado", "burro", "lixo",
-    "se mata", "te odeiam", "ninguem te ama", "inutil",
+   "idiota",
+    "imbecil",
+    "retardado",
+    "burro",
+    "lixo",
+    "inutil",
+    "otario",
+    "babaca",
+    "palhaco",
+    "nojento",
+    "ridiculo",
+    "desgracado",
+    "vagabundo",
+    "estupido",
+    "cretino",
+    "arrombado",
+    "fdp",
+    "filho da puta",
+    "vai se ferrar",
+    "vai tomar no cu",
+    "cala a boca",
+    "seu lixo",
+    "ninguem te ama",
+    "te odeiam",
+    "se mata", 
+    "smt",
+    "vai se foder",
+    "sfd",
+    "pqp",
+    "puta que pariu",
+    "se joga"
 }
 
 TERMOS_DE_RISCO = {
@@ -30,6 +59,14 @@ TERMOS_DE_RISCO = {
     "suicidio",
     "suicida",
     "acabar com tudo",
+    "me jogar da ponte",
+    "me jogar do predio",
+    "me jogar na frente do onibus",
+    "me jogar na frente do trem",
+    "me jogar na frente do carro",
+    "me jogar na frente do caminhão",
+    "me jogar no rio",
+    "me jogar no mar",
 }
 
 TERMOS_SENSIVEIS = {
@@ -40,12 +77,33 @@ TERMOS_SENSIVEIS = {
 
 
 def normalizar(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
+    texto = texto.lower()
+
+    substituicoes = {
+        "0": "o",
+        "1": "i",
+        "3": "e",
+        "4": "a",
+        "5": "s",
+        "7": "t",
+        "@": "a",
+        "$": "s"
+    }
+
+    for caractere, letra in substituicoes.items():
+        texto = texto.replace(caractere, letra)
+
+    texto = unicodedata.normalize("NFD", texto)
+
     texto = "".join(
         c for c in texto
         if unicodedata.category(c) != "Mn"
     )
-    return re.sub(r"\s+", " ", texto).strip()
+
+    texto = re.sub(r"[^a-z\s]", "", texto)
+    texto = re.sub(r"\s+", " ", texto)
+
+    return texto.strip()
 
 
 def contem_termo(texto, termos):

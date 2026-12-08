@@ -817,3 +817,32 @@ h1 span { color: var(--verde); }
     align-self: center !important;
     width: 100% !important;
 }
+
+
+/* Tela de conversa encerrada */
+.chat-container.encerramento-ativo {
+    min-height: calc(100vh - 100px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+.encerramento-ativo .aviso-encerramento {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+    padding: 35px 25px;
+    text-align: center;
+    background: #DDEBE3;
+    border: 1px solid #A9C5B3;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(53, 75, 64, 0.10);
+}
+
+.encerramento-ativo .aviso-encerramento[hidden] {
+    display: none;
+}
